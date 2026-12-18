@@ -1,11 +1,12 @@
 const FIREBASE_CONFIG = {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyDTynJ7YmIckZ-V7pJhS6zCxbnSDHeTeTc",
+    authDomain: "habit-space-c2452.firebaseapp.com",
+    projectId: "habit-space-c2452",
+    storageBucket: "habit-space-c2452.firebasestorage.app",
+    messagingSenderId: "337188178654",
+    appId: "1:337188178654:web:d036d8af291c305043104f"
 };
+
 
 // Готова палітра кольорів для кліку по днях у календарях та матриці:
 // пастельні, яскраві, неонові, темні, чорно-білі
