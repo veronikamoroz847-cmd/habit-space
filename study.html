@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календар навчання — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/calendar.css">
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html" class="active">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+
+    <main class="wrap">
+        <div class="card">
+            <h2>📚 Календар навчання</h2>
+            <p style="color:var(--muted); margin-top:4px;">Додавай час занять (у хвилинах) — у календарі видно кількість і відсоток від норми.</p>
+
+            <div class="cal-controls">
+                <input type="number" id="studyDay" min="1" max="31" placeholder="День (1-31)">
+                <input type="number" id="studyMins" min="0" placeholder="Хвилини (напр. 60)">
+                <button class="btn" onclick="saveStudyDay()">Зберегти в календар</button>
+            </div>
+
+            <div class="cal-grid" id="studyCalendar"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/study.js"></script>
+</body>
+</html>

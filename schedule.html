@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Розклад дня — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html" class="active">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="penalties.html">Штрафи x2</a>
+            <a href="stickers.html">Стікери</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+    <main class="wrap">
+        <div class="card">
+            <h2>🕒 Розклад дня по годинах</h2>
+            <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">Плануй, що і в які години ти робитимеш протягом дня.</p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+                <input type="time" id="schedTime" value="10:00" style="max-width:140px;">
+                <input type="text" id="schedTitle" placeholder="Що будеш робити (напр. Конспект з історії)..." style="flex:1; min-width:220px;">
+                <button type="button" class="btn" onclick="addScheduleSlot()">+ Додати в розклад</button>
+            </div>
+
+            <div id="scheduleRows" style="margin-top:14px;"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/schedule.js"></script>
+</body>
+</html>

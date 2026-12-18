@@ -1,0 +1,56 @@
+.cal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.cal-controls input {
+    max-width: 170px;
+}
+
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+    .cal-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.day-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    min-height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.day-box:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+
+.day-num {
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.day-val {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.day-pct {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent);
+}

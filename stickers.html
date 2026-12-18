@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стікери — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .sticker-board {
+            position: relative;
+            height: 460px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            margin-top: 14px;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .sticker-el {
+            position: absolute;
+            font-size: 2.5rem;
+            cursor: grab;
+            user-select: none;
+        }
+        .sticker-el:active {
+            cursor: grabbing;
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="penalties.html">Штрафи x2</a>
+            <a href="stickers.html" class="active">Стікери</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <div class="card">
+            <h2>✨ Дошка стікерів</h2>
+            <p style="color:var(--muted); margin-top:4px;">Додавай стікери та перетягуй їх мишкою по дошці.</p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+                <button class="btn" onclick="addSticker('✨')">+ ✨</button>
+                <button class="btn" onclick="addSticker('🌸')">+ 🌸</button>
+                <button class="btn" onclick="addSticker('☕')">+ ☕</button>
+                <button class="btn" onclick="addSticker('🍒')">+ 🍒</button>
+                <button class="btn" onclick="addSticker('🖤')">+ 🖤</button>
+                <button class="btn" onclick="addSticker('🦋')">+ 🦋</button>
+                <button class="btn btn-ghost" onclick="clearStickers()">Очистити</button>
+            </div>
+
+            <div class="sticker-board" id="board"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/stickers.js"></script>
+</body>
+</html>

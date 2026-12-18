@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .month-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .stat-num { font-size: 1.9rem; font-weight: 700; margin: 6px 0 4px; }
+        .matrix-wrap { overflow-x: auto; margin-top: 12px; }
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+            font-size: 0.8rem;
+        }
+        .matrix-table th, .matrix-table td {
+            border: 1px solid var(--border);
+            padding: 5px;
+            text-align: center;
+        }
+        .matrix-table th.habit-col, .matrix-table td.habit-col {
+            text-align: left;
+            padding-left: 10px;
+            min-width: 175px;
+            font-weight: 600;
+            position: sticky;
+            left: 0;
+            background: var(--card);
+        }
+        .today-col { background: var(--accent-soft) !important; border-color: var(--accent) !important; }
+        .cell-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--bg);
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cell-btn.active { background: var(--accent); border-color: var(--accent); }
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+        .cal-days-paint {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .paint-day-btn {
+            padding: 8px 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .grid-modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .module-link { text-decoration: none; color: inherit; }
+        .mini-icon-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.82rem;
+            padding: 2px 5px;
+            border-radius: 6px;
+        }
+        .mini-icon-btn:hover { background: var(--accent-soft); color: var(--text); }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html" class="active">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+    <main class="wrap">
+        <div class="header-bar">
+            <div class="month-switcher">
+                <button type="button" class="mini-icon-btn" onclick="changeMonth(-1)">←</button>
+                <b id="monthLabel">Грудень 2026</b>
+                <button type="button" class="mini-icon-btn" onclick="changeMonth(1)">→</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span id="accountBadge" style="font-size:0.82rem; color:var(--muted);">Локальний режим</span>
+                <button type="button" class="btn btn-ghost" onclick="connectGoogleAccount()">Google акаунт</button>
+                <button type="button" class="btn btn-ghost" onclick="resetLocalData()">Скинути кеш</button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="card">
+                <span style="color:var(--muted); font-size:0.84rem;">Сьогодні</span>
+                <div class="stat-num" id="todayPct">0%</div>
+                <div class="progress-line"><div class="progress-fill" id="todayBar"></div></div>
+            </div>
+            <div class="card">
+                <span style="color:var(--muted); font-size:0.84rem;">Стабільність за місяць</span>
+                <div class="stat-num" id="monthPct">0%</div>
+                <div class="progress-line"><div class="progress-fill" id="monthBar"></div></div>
+            </div>
+            <div class="card">
+                <span style="color:var(--muted); font-size:0.84rem;">Звичок у місяці</span>
+                <div class="stat-num" id="habitsCount">0</div>
+                <div style="display:flex; gap:8px; margin-top:6px;">
+                    <input type="text" id="newMatrixHabit" placeholder="Нова звичка...">
+                    <button type="button" class="btn" onclick="addMatrixHabit()">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h2>💧 Склянки води</h2>
+                <b id="waterGlassesSummary" style="color:#0284c7;">0 / 8 склянок</b>
+            </div>
+            <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Натисни на склянку, щоб заповнити її (наприклад, натисни на 3-тю — буде 3 з 8).</p>
+            <div class="water-glasses-grid" id="waterGlassesGrid"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2>👥 Група з друзями</h2>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <select id="groupSelect" onchange="switchFriendGroup(this.value)" style="max-width:210px;"></select>
+                    <button type="button" class="btn btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="shareMyProgressToGroup()">Поділитись прогресом</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                <input type="text" id="newGroupNameInput" placeholder="Назва нової групи..." style="max-width:210px;">
+                <button type="button" class="btn" onclick="createFriendGroup()">Створити групу</button>
+                <input type="text" id="friendNameInput" placeholder="Email або ім’я друга..." style="max-width:220px;">
+                <button type="button" class="btn btn-ghost" onclick="addFriendToGroup()">+ Додати друга</button>
+            </div>
+
+            <div id="friendGroupBoard" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+            <h2>Habit matrix</h2>
+            <div class="matrix-wrap">
+                <table class="matrix-table" id="matrixTable"></table>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="card">
+                <h2>🎨 Кольори в календарях</h2>
+                <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Обери колір і натисни на день:</p>
+                <div id="dayPaletteBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
+                <div class="cal-days-paint" id="paintDaysGrid"></div>
+            </div>
+
+            <div class="card">
+                <h2>🏆 Челенджі дня</h2>
+                <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Фото, сторі, домашка або будь-яке завдання</p>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                    <input type="text" id="chalInput" placeholder="Напр. Зробити 3 фото або вивчити домашку...">
+                    <button type="button" class="btn" onclick="addDailyChallenge()">+</button>
+                </div>
+                <div id="dailyChallengesBox"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2>📚 Книги по темах</h2>
+                <b id="totalReadPagesLabel" style="color:var(--accent);">Прочитано сторінок: 0</b>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                <input type="text" id="newTopicInput" placeholder="Новий розділ/тема (напр. Психологія)" style="max-width:220px;">
+                <button type="button" class="btn btn-ghost" onclick="addBookTopic()">+ Тема</button>
+                <select id="topicFilterSelect" onchange="renderThemedBooks()" style="max-width:200px;"></select>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <input type="text" id="bookTitleInput" placeholder="Назва книги" style="max-width:210px;">
+                <select id="bookTopicSelect" style="max-width:190px;"></select>
+                <input type="number" id="bookPagesInput" min="1" placeholder="Сторінок" style="max-width:110px;">
+                <button type="button" class="btn" onclick="addBookItem()">+ Додати книгу</button>
+            </div>
+
+            <div id="themedBooksBox" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="grid-modules">
+            <a href="schedule.html" class="module-link"><div class="card"><h3>🕒 Розклад дня</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окрема сторінка по годинах</p></div></a>
+            <a href="year-colors.html" class="module-link"><div class="card"><h3>🌈 Рік в кольорах</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окрема сторінка оцінки року</p></div></a>
+            <a href="study.html" class="module-link"><div class="card"><h3>📚 Навчання</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
+            <a href="steps.html" class="module-link"><div class="card"><h3>👣 Кроки</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
+            <a href="water.html" class="module-link"><div class="card"><h3>💧 Вода</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
+            <a href="books.html" class="module-link"><div class="card"><h3>📖 Книги</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Картки та вікно</p></div></a>
+            <a href="workout.html" class="module-link"><div class="card"><h3>🏋️ Вправи</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Набори для кожного</p></div></a>
+            <a href="settings.html" class="module-link"><div class="card"><h3>🎨 Налаштування</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Теми, обої і палітра</p></div></a>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

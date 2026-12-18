@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Штрафи x2 — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .penalty-box {
+            border: 2px solid var(--danger);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-top: 14px;
+            background: var(--bg);
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="penalties.html" class="active">Штрафи x2</a>
+            <a href="stickers.html">Стікери</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+    </header>
+
+    <main class="wrap">
+        <div class="card">
+            <h2>⚡ Штрафи x2</h2>
+            <p style="color:var(--muted); margin-top:4px;">Подвійне тренування або подвійна кількість сторінок, якщо ціль була пропущена.</p>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-top:14px;">
+                <input type="text" id="pHabit" placeholder="Звичка (напр. Читання)">
+                <input type="text" id="pBase" placeholder="Звичайна норма (напр. 15 стор.)">
+                <input type="text" id="pDouble" placeholder="Штраф x2 (напр. 30 стор.)">
+                <button class="btn" onclick="addPenalty()">+ Додати штраф</button>
+            </div>
+
+            <div id="penaltiesList"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/penalties.js"></script>
+</body>
+</html>

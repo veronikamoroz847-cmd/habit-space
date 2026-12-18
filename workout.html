@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вправи — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .profile-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+        .profile-bar select { max-width: 240px; }
+        .profile-bar input { max-width: 220px; }
+        .ex-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .ex-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 15px 18px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-top: 12px;
+            background: var(--bg);
+        }
+        .ex-row.done { opacity: 0.65; }
+        .ex-row.done h3 { text-decoration: line-through; }
+        .ex-reps {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .ex-check {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html" class="active">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+
+    <main class="wrap">
+        <div class="card">
+            <h2>🏋️ Персональні вправи</h2>
+            <p style="color:var(--muted); margin-top:4px;">Кожен може обрати або створити свій набір вправ з описом і повтореннями.</p>
+
+            <div class="profile-bar">
+                <span style="font-weight: 600; font-size: 0.9rem;">Набір:</span>
+                <select id="workoutProfileSelect" onchange="switchProfile(this.value)"></select>
+                <input type="text" id="newProfileName" placeholder="Новий набір (напр. Для подруги)">
+                <button class="btn btn-ghost" onclick="createProfile()">+ Створити набір</button>
+                <button class="btn btn-ghost" onclick="resetCurrentChecks()">Зняти галочки</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:0.9rem; color:var(--muted);">
+                <span id="activeProfileLabel">Виконано вправ</span>
+                <span id="exPct">0%</span>
+            </div>
+            <div class="progress-line"><div class="progress-fill" id="exBar"></div></div>
+
+            <div class="ex-form">
+                <input type="text" id="exName" placeholder="Назва вправи">
+                <input type="text" id="exDesc" placeholder="Опис виконання">
+                <input type="text" id="exReps" placeholder="Повторення (напр. 3 × 12)">
+                <button class="btn" onclick="addExercise()">+ Додати вправу</button>
+            </div>
+
+            <div id="exercisesList"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/workout.js"></script>
+</body>
+</html>

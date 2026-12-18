@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Книги — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .books-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-bg.show { display: flex; }
+        .modal-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 92%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: pageEnter 0.25s ease;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html" class="active">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+
+    <main class="wrap">
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <h2>📖 Книги: назва, оцінка та думка</h2>
+                <button class="btn" onclick="openBookModal()">+ Відкрити вікно книги</button>
+            </div>
+            <div class="books-list" id="booksGrid"></div>
+        </div>
+    </main>
+
+    <div class="modal-bg" id="bookModal">
+        <div class="modal-box">
+            <h3>Нова книга</h3>
+            <input type="text" id="bTitle" placeholder="Назва книги">
+            <input type="text" id="bRating" placeholder="Оцінка (напр. 5/5 або 9/10)">
+            <textarea id="bNote" rows="3" placeholder="Коротка думка про книгу..."></textarea>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button class="btn btn-ghost" onclick="closeBookModal()">Скасувати</button>
+                <button class="btn" onclick="saveBook()">Зберегти</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/books.js"></script>
+</body>
+</html>

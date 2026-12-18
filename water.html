@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календар води — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/calendar.css">
+</head>
+<body>
+   <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html" class="active">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+   </header>
+
+
+    <main class="wrap">
+        <div class="card">
+            <h2>💧 Календар води</h2>
+            <p style="color:var(--muted); margin-top:4px;">Окремий календар випитої води (у мл) та відсоток норми по днях.</p>
+
+            <div class="cal-controls">
+                <input type="number" id="waterDay" min="1" max="31" placeholder="День (1-31)">
+                <input type="number" id="waterMl" min="0" placeholder="Мілілітри (напр. 2000)">
+                <button class="btn" onclick="saveWaterDay()">Записати воду</button>
+                <button class="btn btn-ghost" onclick="addQuickGlass()">+250 мл сьогодні</button>
+            </div>
+
+            <div class="cal-grid" id="waterCalendar"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/water.js"></script>
+</body>
+</html>

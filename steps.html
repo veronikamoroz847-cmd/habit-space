@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Календар кроків — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/calendar.css">
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html" class="active">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+
+    <main class="wrap">
+        <div class="card">
+            <h2>👣 Календар кроків</h2>
+            <p style="color:var(--muted); margin-top:4px;">Окремий календар кроків з відсотком виконання цілі за кожен день.</p>
+
+            <div class="cal-controls">
+                <input type="number" id="stepsDay" min="1" max="31" placeholder="День (1-31)">
+                <input type="number" id="stepsCount" min="0" placeholder="Кількість кроків">
+                <button class="btn" onclick="saveStepsDay()">Записати кроки</button>
+            </div>
+
+            <div class="cal-grid" id="stepsCalendar"></div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/steps.js"></script>
+</body>
+</html>

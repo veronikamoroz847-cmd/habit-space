@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рік в кольорах — Habit Space</title>
+    <link rel="stylesheet" href="css/base.css">
+    <style>
+        .year-days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .y-day-btn {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 6px;
+            background: var(--bg);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="index.html" class="brand">✦ Habit Space</a>
+        <nav class="nav">
+            <a href="index.html">Головна</a>
+            <a href="schedule.html">Розклад дня</a>
+            <a href="year-colors.html" class="active">Рік в кольорах</a>
+            <a href="study.html">Навчання</a>
+            <a href="steps.html">Кроки</a>
+            <a href="water.html">Вода</a>
+            <a href="books.html">Книги</a>
+            <a href="workout.html">Вправи</a>
+            <a href="penalties.html">Штрафи x2</a>
+            <a href="stickers.html">Стікери</a>
+            <a href="settings.html">Налаштування</a>
+        </nav>
+        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+    </header>
+
+    <main class="wrap">
+        <div class="card">
+            <h2>🌈 Рік в кольорах (настрій, вода, кроки, оцінка дня)</h2>
+            <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">Обирай колір із палітри, натискай на будь-який день і записуй настрій, воду, кроки та оцінку дня.</p>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; align-items:center;">
+                <select id="ycMonthSelect" onchange="renderYearColorsPage()" style="max-width:210px;"></select>
+                <div id="ycPalette" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+
+            <div class="year-days-grid" id="ycDaysGrid"></div>
+
+            <div class="card" style="margin-top:18px; background:var(--bg);">
+                <h3 id="ycSelectedTitle">Обери день для деталей</h3>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; margin-top:10px;">
+                    <input type="text" id="ycMood" placeholder="Настрій (напр. Спокій, Радість)">
+                    <input type="number" id="ycWater" placeholder="Вода (мл)">
+                    <input type="number" id="ycSteps" placeholder="Кроки">
+                    <input type="text" id="ycScore" placeholder="Оцінка дня (напр. 9/10)">
+                </div>
+                <input type="text" id="ycNote" placeholder="Коротка нотатка про день..." style="margin-top:10px;">
+                <button type="button" class="btn" style="margin-top:10px;" onclick="saveYearDayDetails()">Зберегти дані дня</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/core.js"></script>
+    <script src="js/year-colors.js"></script>
+</body>
+</html>
