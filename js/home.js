@@ -24,6 +24,10 @@ function resetLocalData() {
     renderDashboard();
 }
 
+function connectGoogleAccount() {
+    signInWithGoogleCloud();
+}
+
 function clickWaterGlass(glassIndex) {
     const state = loadState();
     const current = Number(state.waterGlassesCount) || 0;
@@ -79,9 +83,12 @@ function createFriendGroup() {
     ensureFriendGroups(state);
     const id = 'grp_' + Date.now().toString(36);
     const me = state.user?.email || 'Ти';
+    const newGroup = { name, members: [me], updates: {} };
     state.groups[id] = { name, members: [me] };
+    state.groupUpdates[id] = {};
     state.activeGroupId = id;
     saveState(state);
+    saveGroupToCloud(id, newGroup);
 
     input.value = '';
     renderDashboard();
@@ -109,6 +116,11 @@ function addFriendToGroup() {
         grp.members.push(friend);
     }
     saveState(state);
+    saveGroupToCloud(state.activeGroupId, {
+        name: grp.name,
+        members: grp.members,
+        updates: state.groupUpdates[state.activeGroupId] || {}
+    });
 
     input.value = '';
     renderDashboard();
@@ -125,62 +137,112 @@ function shareMyProgressToGroup() {
     const todayDone = habits.filter(h => h.days && h.days[targetDay]).length;
     const todayPct = habits.length ? Math.round((todayDone / habits.length) * 100) : 0;
     const glasses = Number(state.waterGlassesCount) || 0;
+    const studyMin = Number(state.studyLog?.[getTodayDateKey()]) || 0;
+    const steps = Number(state.stepsLog?.[getTodayDateKey()]) || 0;
 
-    state.groupUpdates[grpId] = state.groupUpdates[grpId] || {};
-    state.groupUpdates[grpId][me] = {
+    const payload = {
         pct: todayPct,
         glasses,
+        studyMin,
+        steps,
         mood: state.vibeMood || 'Фокус',
         updatedAt: new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
     };
+
+    state.groupUpdates[grpId] = state.groupUpdates[grpId] || {};
+    state.groupUpdates[grpId][me] = payload;
 
     const grp = state.groups[grpId];
     if (!grp.members.includes(me)) grp.members.push(me);
 
     saveState(state);
+    saveGroupToCloud(grpId, {
+        name: grp.name,
+        members: grp.members,
+        updates: state.groupUpdates[grpId]
+    });
+    renderDashboard();
+}
+
+async function refreshActiveGroupFromCloud() {
+    const state = loadState();
+    ensureFriendGroups(state);
+    if (!hasFirebaseConfigured()) return;
+    const remote = await fetchCloudGroup(state.activeGroupId);
+    if (!remote) return;
+
+    const grpId = state.activeGroupId;
+    if (remote.name) {
+        state.groups[grpId].name = remote.name;
+    }
+    if (Array.isArray(remote.members) && remote.members.length) {
+        state.groups[grpId].members = Array.from(new Set([...(state.groups[grpId].members || []), ...remote.members]));
+    }
+    if (remote.updates && typeof remote.updates === 'object') {
+        state.groupUpdates[grpId] = {
+            ...(state.groupUpdates[grpId] || {}),
+            ...remote.updates
+        };
+    }
+    localStorage.setItem('modularHabitState', JSON.stringify(state));
+}
+
+async function refreshFriendGroupNow() {
+    await refreshActiveGroupFromCloud();
     renderDashboard();
 }
 
 function renderFriendGroupBoard(state, todayPct) {
     ensureFriendGroups(state);
-    const sel = document.getElementById('groupSelect');
-    const board = document.getElementById('friendGroupBoard');
-    if (!sel || !board) return;
+    refreshActiveGroupFromCloud().then(() => {
+        const fresh = loadState();
+        const sel = document.getElementById('groupSelect');
+        const board = document.getElementById('friendGroupBoard');
+        if (!sel || !board) return;
 
-    sel.innerHTML = Object.entries(state.groups).map(([id, g]) => `
-        <option value="${id}" ${id === state.activeGroupId ? 'selected' : ''}>${g.name}</option>
-    `).join('');
+        sel.innerHTML = Object.entries(fresh.groups).map(([id, g]) => `
+            <option value="${id}" ${id === fresh.activeGroupId ? 'selected' : ''}>${g.name} (ID: ${id})</option>
+        `).join('');
 
-    const grp = state.groups[state.activeGroupId];
-    const updates = state.groupUpdates[state.activeGroupId] || {};
-    const me = state.user?.email || 'Ти';
-    const myLive = {
-        pct: todayPct,
-        glasses: Number(state.waterGlassesCount) || 0,
-        mood: state.vibeMood || 'Фокус',
-        updatedAt: 'зараз'
-    };
+        const grp = fresh.groups[fresh.activeGroupId];
+        const updates = fresh.groupUpdates[fresh.activeGroupId] || {};
+        const me = fresh.user?.email || 'Ти';
+        const myLive = {
+            pct: todayPct,
+            glasses: Number(fresh.waterGlassesCount) || 0,
+            studyMin: Number(fresh.studyLog?.[getTodayDateKey()]) || 0,
+            steps: Number(fresh.stepsLog?.[getTodayDateKey()]) || 0,
+            mood: fresh.vibeMood || 'Фокус',
+            updatedAt: 'зараз'
+        };
 
-    const rows = grp.members.map(member => {
-        const info = member === me ? (updates[me] || myLive) : (updates[member] || { pct: 0, glasses: 0, mood: '—', updatedAt: 'ще не оновив' });
-        return `
-            <div class="list-row">
-                <div>
-                    <b>${member}</b>
-                    <span style="color:var(--muted); font-size:0.8rem; margin-left:8px;">• ${info.mood} • ${info.glasses}/8 склянок</span>
+        const allParticipants = Array.from(new Set([...(grp.members || []), ...Object.keys(updates)]));
+
+        const rows = allParticipants.map(member => {
+            const info = member === me
+                ? (updates[me] || myLive)
+                : (updates[member] || { pct: 0, glasses: 0, studyMin: 0, steps: 0, mood: '—', updatedAt: 'ще не оновив' });
+            return `
+                <div class="list-row">
+                    <div>
+                        <b>${member}</b>
+                        <span style="color:var(--muted); font-size:0.8rem; margin-left:8px;">
+                            • ${info.mood} • ${info.glasses}/8 склянок • ${info.studyMin || 0} хв навч. • ${info.steps || 0} кроків
+                        </span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="color:var(--muted); font-size:0.78rem;">${info.updatedAt}</span>
+                        <b>${info.pct}%</b>
+                    </div>
                 </div>
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span style="color:var(--muted); font-size:0.78rem;">${info.updatedAt}</span>
-                    <b>${info.pct}%</b>
-                </div>
-            </div>
+            `;
+        }).join('');
+
+        board.innerHTML = `
+            <div style="font-size:0.84rem; color:var(--muted);">Учасники групи «${grp.name}» (код групи: <code>${fresh.activeGroupId}</code>):</div>
+            ${rows}
         `;
-    }).join('');
-
-    board.innerHTML = `
-        <div style="font-size:0.84rem; color:var(--muted);">Учасники групи «${grp.name}»:</div>
-        ${rows}
-    `;
+    });
 }
 
 function changeMonth(delta) {
@@ -235,15 +297,6 @@ function deleteMatrixHabit(habitId) {
     renderDashboard();
 }
 
-function connectGoogleAccount() {
-    const email = prompt('Введи свій Google email для профілю:');
-    if (!email || !email.trim()) return;
-    const state = loadState();
-    state.user = { email: email.trim(), displayName: email.trim().split('@')[0] };
-    saveState(state);
-    renderDashboard();
-}
-
 function setSelectedDayColor(hex) {
     const state = loadState();
     state.selectedDayColor = hex;
@@ -287,7 +340,7 @@ function addDailyChallenge() {
     const title = (input?.value || '').trim();
     if (!title) return;
     const state = loadState();
-    state.challenges.push({ id: Date.now(), title, done: false });
+    state.challenges.push({ id: Date.now(), title, done: false, isAuto: false });
     saveState(state);
     input.value = '';
     renderDailyChallenges(state);
@@ -295,7 +348,7 @@ function addDailyChallenge() {
 
 function toggleDailyChallenge(id) {
     const state = loadState();
-    const item = state.challenges.find(c => c.id === id);
+    const item = state.challenges.find(c => String(c.id) === String(id));
     if (item) item.done = !item.done;
     saveState(state);
     renderDailyChallenges(state);
@@ -307,7 +360,7 @@ function renderDailyChallenges(state) {
     box.innerHTML = (state.challenges || []).map(c => `
         <div class="list-row">
             <span style="${c.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${c.title}</span>
-            <input type="checkbox" ${c.done ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer;" onchange="toggleDailyChallenge(${c.id})">
+            <input type="checkbox" ${c.done ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer;" onchange="toggleDailyChallenge('${c.id}')">
         </div>
     `).join('');
 }
