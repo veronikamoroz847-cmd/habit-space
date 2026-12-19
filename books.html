@@ -5,37 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Книги — Habit Space</title>
     <link rel="stylesheet" href="css/base.css">
-    <style>
-        .books-list {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
-            margin-top: 18px;
-        }
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.55);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-        .modal-bg.show { display: flex; }
-        .modal-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            width: 92%;
-            max-width: 440px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            animation: pageEnter 0.25s ease;
-        }
-    </style>
 </head>
 <body>
     <header class="topbar">
@@ -51,34 +20,102 @@
             <a href="workout.html">Вправи</a>
             <a href="settings.html">Налаштування</a>
         </nav>
-        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
     </header>
-
 
     <main class="wrap">
         <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-                <h2>📖 Книги: назва, оцінка та думка</h2>
-                <button class="btn" onclick="openBookModal()">+ Відкрити вікно книги</button>
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <h2>📖 Мої книги</h2>
+                <b id="booksGoalText"></b>
             </div>
-            <div class="books-list" id="booksGrid"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                <input type="text" id="bookTitle" placeholder="Назва книги">
+                <select id="bookTopic"></select>
+                <input type="number" id="bookPages" min="1" placeholder="Сторінок" style="max-width:110px;">
+                <button type="button" class="btn" onclick="addBook()">+ Додати</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                <input type="text" id="newTopic" placeholder="Нова тема..." style="max-width:190px;">
+                <button type="button" class="btn btn-ghost" onclick="addTopic()">+ Тема</button>
+                <select id="filterTopic" onchange="renderBooks()" style="max-width:190px;"></select>
+            </div>
+            <div id="booksList" style="margin-top:14px;"></div>
         </div>
     </main>
 
-    <div class="modal-bg" id="bookModal">
-        <div class="modal-box">
-            <h3>Нова книга</h3>
-            <input type="text" id="bTitle" placeholder="Назва книги">
-            <input type="text" id="bRating" placeholder="Оцінка (напр. 5/5 або 9/10)">
-            <textarea id="bNote" rows="3" placeholder="Коротка думка про книгу..."></textarea>
-            <div style="display:flex; gap:10px; justify-content:flex-end;">
-                <button class="btn btn-ghost" onclick="closeBookModal()">Скасувати</button>
-                <button class="btn" onclick="saveBook()">Зберегти</button>
-            </div>
-        </div>
-    </div>
-
     <script src="js/core.js"></script>
-    <script src="js/books.js"></script>
+    <script>
+        function addTopic() {
+            const input = document.getElementById('newTopic');
+            const val = (input.value || '').trim();
+            if (!val) return;
+            const state = loadState();
+            if (!state.bookTopics.includes(val)) state.bookTopics.push(val);
+            saveState(state);
+            input.value = '';
+            renderBooks();
+        }
+
+        function addBook() {
+            const title = (document.getElementById('bookTitle').value || '').trim();
+            if (!title) return;
+            const topic = document.getElementById('bookTopic').value || 'Загальне';
+            const pages = Math.max(0, parseInt(document.getElementById('bookPages').value, 10) || 0);
+            const state = loadState();
+            state.books.unshift({ id: Date.now(), title, topic, pages, read: false });
+            saveState(state);
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookPages').value = '';
+            renderBooks();
+        }
+
+        function toggleBook(id) {
+            const state = loadState();
+            const b = state.books.find(x => x.id === id);
+            if (b) b.read = !b.read;
+            saveState(state);
+            renderBooks();
+        }
+
+        function removeBook(id) {
+            const state = loadState();
+            state.books = state.books.filter(x => x.id !== id);
+            saveState(state);
+            renderBooks();
+        }
+
+        function renderBooks() {
+            const state = loadState();
+            ensureGoals(state);
+            const topicSel = document.getElementById('bookTopic');
+            const filterSel = document.getElementById('filterTopic');
+            const prevFilter = filterSel.value || 'ALL';
+
+            topicSel.innerHTML = state.bookTopics.map(t => `<option value="${t}">${t}</option>`).join('');
+            filterSel.innerHTML = '<option value="ALL">Усі теми</option>' +
+                state.bookTopics.map(t => `<option value="${t}" ${t === prevFilter ? 'selected' : ''}>${t}</option>`).join('');
+
+            const readPages = state.books.filter(b => b.read).reduce((s, b) => s + (Number(b.pages) || 0), 0);
+            document.getElementById('booksGoalText').textContent = `Прочитано: ${readPages} стор. (ціль дня: ${state.goals.pages} стор.)`;
+
+            const list = prevFilter === 'ALL' ? state.books : state.books.filter(b => b.topic === prevFilter);
+            document.getElementById('booksList').innerHTML = list.map(b => `
+                <div class="list-row">
+                    <div>
+                        <b style="${b.read ? 'text-decoration:line-through; opacity:0.65;' : ''}">${b.title}</b>
+                        <span style="color:var(--accent); margin-left:8px;">[${b.topic}]</span>
+                        <span style="color:var(--muted); margin-left:6px;">${b.pages} стор.</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="checkbox" ${b.read ? 'checked' : ''} onchange="toggleBook(${b.id})" style="width:18px; height:18px;">
+                        <button type="button" class="btn btn-ghost" style="padding:4px 8px;" onclick="removeBook(${b.id})">×</button>
+                    </div>
+                </div>
+            `).join('') || '<p style="color:var(--muted);">Поки немає книг.</p>';
+            applyGlobalStyles();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderBooks);
+    </script>
 </body>
 </html>
