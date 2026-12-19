@@ -5,27 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Налаштування — Habit Space</title>
     <link rel="stylesheet" href="css/base.css">
-    <style>
-        .settings-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-        .palette-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 12px;
-        }
-        .palette-row input[type="color"] {
-            width: 56px;
-            height: 40px;
-            padding: 2px;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-    </style>
 </head>
 <body>
     <header class="topbar">
@@ -41,115 +20,139 @@
             <a href="workout.html">Вправи</a>
             <a href="settings.html" class="active">Налаштування</a>
         </nav>
-        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
+        <button type="button" class="btn btn-ghost" onclick="quickToggleLightDark()">◐ Тема</button>
     </header>
 
-    <main class="wrap settings-grid">
+    <main class="wrap">
         <div class="card">
-            <h2>🎨 Теми та обої</h2>
-            <p style="color:var(--muted); margin-top:6px; font-size:0.88rem;">Обирай стиль теми та фонові обої.</p>
-            <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
-                <button type="button" class="btn" onclick="setTheme('bw-light')">Чорно-біла Світла</button>
-                <button type="button" class="btn" onclick="setTheme('bw-dark')">Чорно-біла Темна</button>
-                <button type="button" class="btn" onclick="setTheme('pin-light')">Pinterest Світла</button>
-                <button type="button" class="btn" onclick="setTheme('pin-dark')">Pinterest Темна</button>
+            <h2>🎯 Мої щоденні цілі</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:10px; margin-top:12px;">
+                <label>Вода (склянок)
+                    <input type="number" id="goalWaterGlasses" min="1" max="30">
+                </label>
+                <label>Сторінки книг
+                    <input type="number" id="goalPages" min="1">
+                </label>
+                <label>Кроки
+                    <input type="number" id="goalSteps" min="100" step="100">
+                </label>
+                <label>Навчання (хвилин)
+                    <input type="number" id="goalStudyMin" min="5" step="5">
+                </label>
             </div>
+            <button type="button" class="btn" style="margin-top:12px;" onclick="saveGoalsSettings()">Зберегти цілі</button>
+        </div>
 
+        <div class="card" style="margin-top:16px;">
+            <h2>🎨 Свої кольори теми (не скидаються)</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; margin-top:12px;">
+                <label>Фон сторінки
+                    <input type="color" id="colBody" onchange="setCustomThemeColor('body', this.value)">
+                </label>
+                <label>Верхня панель
+                    <input type="color" id="colTopbar" onchange="setCustomThemeColor('topbar', this.value)">
+                </label>
+                <label>Картки
+                    <input type="color" id="colCards" onchange="setCustomThemeColor('cards', this.value)">
+                </label>
+                <label>Акцентний колір
+                    <input type="color" id="colAccent" onchange="setCustomThemeColor('accent', this.value)">
+                </label>
+            </div>
+            <button type="button" class="btn btn-ghost" style="margin-top:12px;" onclick="resetCustomThemeColors()">Скинути свої кольори</button>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+            <h2>🖼 Обої та своя картинка на фон</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                <button type="button" class="btn btn-ghost" onclick="setWallpaperPreset('none')">Без фону</button>
+                <button type="button" class="btn btn-ghost" onclick="setWallpaperPreset('pastel-rose')">Рожевий</button>
+                <button type="button" class="btn btn-ghost" onclick="setWallpaperPreset('pastel-mint')">М’ята</button>
+                <button type="button" class="btn btn-ghost" onclick="setWallpaperPreset('pastel-sky')">Небо</button>
+                <button type="button" class="btn btn-ghost" onclick="setWallpaperPreset('dark-grid')">Темна сітка</button>
+            </div>
             <div style="margin-top:14px;">
-                <label style="font-size:0.84rem; color:var(--muted); display:block; margin-bottom:6px;">Обої фону</label>
-                    <select id="settingsWallpaper" onchange="setSettingsWallpaper(this.value)">
-                        <optgroup label="Пастельні">
-                            <option value="pastel-rose">Пастельний рожевий</option>
-                            <option value="pastel-sky">Пастельний небесно-голубий</option>
-                            <option value="pastel-mint">Пастельна м’ята</option>
-                            <option value="pastel-lavender">Пастельна лаванда</option>
-                            <option value="pastel-peach">Пастельний персик</option>
-                            <option value="pastel-butter">Пастельне масло</option>
-                            <option value="pastel-sage">Пастельна шавлія</option>
-                            <option value="pastel-lilac-grid">Пастельна клітинка</option>
-                        </optgroup>
-                        <optgroup label="Світлі">
-                            <option value="light-cream">Світлий кремовий</option>
-                            <option value="light-snow">Світлий сніжний</option>
-                            <option value="light-alabaster">Світлий алебастровий</option>
-                            <option value="light-ice">Світлий льодяний</option>
-                            <option value="light-linen">Світлий льон</option>
-                            <option value="light-mist">Світлий серпанок</option>
-                        </optgroup>
-                        <optgroup label="Темні">
-                            <option value="dark-obsidian">Темний обсидіан</option>
-                            <option value="dark-espresso">Темний еспресо</option>
-                            <option value="dark-midnight">Темна північ</option>
-                            <option value="dark-plum">Темна слива</option>
-                            <option value="dark-forest">Темний ліс</option>
-                            <option value="dark-dots">Темні крапки</option>
-                        </optgroup>
-                        <optgroup label="Яскраві">
-                            <option value="vivid-coral">Яскравий корал</option>
-                            <option value="vivid-sunshine">Яскраве сонце</option>
-                            <option value="vivid-berry">Яскрава ягода</option>
-                            <option value="vivid-ocean">Яскравий океан</option>
-                            <option value="vivid-lime">Яскравий лайм</option>
-                            <option value="vivid-sunset">Яскравий захід</option>
-                        </optgroup>
-                        <optgroup label="Неонові">
-                            <option value="neon-cyber">Неоновий кібер</option>
-                            <option value="neon-pink">Неоновий рожевий</option>
-                            <option value="neon-acid">Неоновий кислотний</option>
-                            <option value="neon-blue">Неоновий блакитний</option>
-                            <option value="neon-violet">Неоновий фіолетовий</option>
-                            <option value="neon-grid">Неонова сітка</option>
-                        </optgroup>
-                        <optgroup label="Інші">
-                            <option value="paper-dots">Крапки блокнота</option>
-                            <option value="grid">Класична сітка</option>
-                            <option value="bw-stripes">Чорно-білі смужки</option>
-                            <option value="bw-checker">Чорно-білі крапки</option>
-                            <option value="none">Без обоїв</option>
-                        </optgroup>
-                    </select>
-
+                <label><b>Завантажити свою картинку з пристрою:</b></label>
+                <input type="file" id="wallpaperFileInput" accept="image/*" style="margin-top:6px;" onchange="uploadCustomWallpaper(event)">
+                <button type="button" class="btn btn-ghost" style="margin-top:8px;" onclick="clearCustomWallpaper()">Прибрати свою картинку</button>
             </div>
-        </div>
-
-        <div class="card">
-            <h2>🖌️ Свої кольори з палітри</h2>
-            <p style="color:var(--muted); margin-top:6px; font-size:0.88rem;">Вибери колір із палітри — він збережеться на всіх сторінках.</p>
-
-            <div class="palette-row">
-                <span>Фон сторінки</span>
-                <input type="color" id="pickBody" onchange="applyCustomColor('body', this.value)">
-            </div>
-            <div class="palette-row">
-                <span>Верхня панель</span>
-                <input type="color" id="pickTopbar" onchange="applyCustomColor('topbar', this.value)">
-            </div>
-            <div class="palette-row">
-                <span>Картки блоків</span>
-                <input type="color" id="pickCards" onchange="applyCustomColor('cards', this.value)">
-            </div>
-            <div class="palette-row">
-                <span>Акцент / кнопки / прогрес</span>
-                <input type="color" id="pickAccent" onchange="applyCustomColor('accent', this.value)">
-            </div>
-
-            <button type="button" class="btn btn-ghost" style="margin-top:16px; width:100%;" onclick="resetCustomColors()">Скинути ручні кольори</button>
-        </div>
-
-        <div class="card">
-            <h2>🛠️ Конструктор звичок</h2>
-            <p style="color:var(--muted); margin-top:6px; font-size:0.88rem;">Додавай власні звички та керуй списком.</p>
-
-            <div style="display:flex; gap:8px; margin-top:14px;">
-                <input type="text" id="newHabitName" placeholder="Назва нової звички...">
-                <button type="button" class="btn" onclick="addCustomHabit()">+</button>
-            </div>
-
-            <ul id="customHabitsList" style="list-style:none; margin-top:14px; display:flex; flex-direction:column; gap:8px;"></ul>
         </div>
     </main>
 
     <script src="js/core.js"></script>
-    <script src="js/settings.js"></script>
+    <script>
+        function initSettings() {
+            const state = loadState();
+            ensureGoals(state);
+            document.getElementById('goalWaterGlasses').value = state.goals.waterGlasses;
+            document.getElementById('goalPages').value = state.goals.pages;
+            document.getElementById('goalSteps').value = state.goals.steps;
+            document.getElementById('goalStudyMin').value = state.goals.studyMin;
+
+            const c = state.customColors || {};
+            if (c.body) document.getElementById('colBody').value = c.body;
+            if (c.topbar) document.getElementById('colTopbar').value = c.topbar;
+            if (c.cards) document.getElementById('colCards').value = c.cards;
+            if (c.accent) document.getElementById('colAccent').value = c.accent;
+            applyGlobalStyles();
+        }
+
+        function saveGoalsSettings() {
+            const state = loadState();
+            ensureGoals(state);
+            state.goals.waterGlasses = Math.max(1, parseInt(document.getElementById('goalWaterGlasses').value, 10) || 8);
+            state.goals.waterMl = state.goals.waterGlasses * 250;
+            state.goals.pages = Math.max(1, parseInt(document.getElementById('goalPages').value, 10) || 20);
+            state.goals.steps = Math.max(100, parseInt(document.getElementById('goalSteps').value, 10) || 10000);
+            state.goals.studyMin = Math.max(5, parseInt(document.getElementById('goalStudyMin').value, 10) || 60);
+            saveState(state);
+            alert('Цілі збережено!');
+        }
+
+        function setCustomThemeColor(target, hex) {
+            const state = loadState();
+            state.customColors = state.customColors || {};
+            state.customColors[target] = hex;
+            saveState(state);
+            applyGlobalStyles();
+        }
+
+        function resetCustomThemeColors() {
+            const state = loadState();
+            state.customColors = {};
+            saveState(state);
+            applyGlobalStyles();
+        }
+
+        function setWallpaperPreset(name) {
+            const state = loadState();
+            state.customWallpaperData = '';
+            state.wallpaper = name;
+            saveState(state);
+            applyGlobalStyles();
+        }
+
+        function uploadCustomWallpaper(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const state = loadState();
+                state.customWallpaperData = reader.result;
+                saveState(state);
+                applyGlobalStyles();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCustomWallpaper() {
+            const state = loadState();
+            state.customWallpaperData = '';
+            saveState(state);
+            applyGlobalStyles();
+        }
+
+        document.addEventListener('DOMContentLoaded', initSettings);
+    </script>
 </body>
 </html>
