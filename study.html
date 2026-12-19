@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Календар навчання — Habit Space</title>
+    <title>Навчання — Habit Space</title>
     <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/calendar.css">
 </head>
 <body>
     <header class="topbar">
@@ -21,26 +20,54 @@
             <a href="workout.html">Вправи</a>
             <a href="settings.html">Налаштування</a>
         </nav>
-        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
     </header>
-
 
     <main class="wrap">
         <div class="card">
-            <h2>📚 Календар навчання</h2>
-            <p style="color:var(--muted); margin-top:4px;">Додавай час занять (у хвилинах) — у календарі видно кількість і відсоток від норми.</p>
-
-            <div class="cal-controls">
-                <input type="number" id="studyDay" min="1" max="31" placeholder="День (1-31)">
-                <input type="number" id="studyMins" min="0" placeholder="Хвилини (напр. 60)">
-                <button class="btn" onclick="saveStudyDay()">Зберегти в календар</button>
+            <h2>📚 Навчання (години і хвилини)</h2>
+            <p id="studySummary" style="margin-top:8px; font-weight:600;"></p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
+                <input type="number" id="studyHours" min="0" placeholder="Години" style="max-width:120px;">
+                <input type="number" id="studyMinutes" min="0" max="59" placeholder="Хвилини" style="max-width:120px;">
+                <button type="button" class="btn" onclick="saveTodayStudy()">Зберегти за сьогодні</button>
             </div>
-
-            <div class="cal-grid" id="studyCalendar"></div>
         </div>
     </main>
 
     <script src="js/core.js"></script>
-    <script src="js/study.js"></script>
+    <script>
+        function formatMinToHm(totalMin) {
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return `${h} год ${m} хв`;
+        }
+
+        function saveTodayStudy() {
+            const h = Math.max(0, parseInt(document.getElementById('studyHours').value, 10) || 0);
+            const m = Math.max(0, Math.min(59, parseInt(document.getElementById('studyMinutes').value, 10) || 0));
+            const total = h * 60 + m;
+            const state = loadState();
+            const key = getTodayDateKey();
+            state.studyLog = state.studyLog || {};
+            state.studyLog[key] = total;
+            saveState(state);
+            renderStudy();
+        }
+
+        function renderStudy() {
+            const state = loadState();
+            ensureGoals(state);
+            const key = getTodayDateKey();
+            const total = Number(state.studyLog?.[key]) || 0;
+            const goal = Number(state.goals.studyMin) || 60;
+            document.getElementById('studySummary').textContent =
+                `Сьогодні: ${formatMinToHm(total)} / Ціль: ${formatMinToHm(goal)}`;
+            document.getElementById('studyHours').value = Math.floor(total / 60);
+            document.getElementById('studyMinutes').value = total % 60;
+            applyGlobalStyles();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderStudy);
+    </script>
 </body>
 </html>
