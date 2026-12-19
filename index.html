@@ -164,7 +164,7 @@
                 <h2>💧 Склянки води</h2>
                 <b id="waterGlassesSummary" style="color:#0284c7;">0 / 8 склянок</b>
             </div>
-            <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Натисни на склянку, щоб заповнити її (наприклад, натисни на 3-тю — буде 3 з 8).</p>
+            <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Натисни на склянку, щоб заповнити її.</p>
             <div class="water-glasses-grid" id="waterGlassesGrid"></div>
         </div>
 
@@ -174,6 +174,7 @@
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <select id="groupSelect" onchange="switchFriendGroup(this.value)" style="max-width:210px;"></select>
                     <button type="button" class="btn btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="shareMyProgressToGroup()">Поділитись прогресом</button>
+                    <button type="button" class="btn btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="refreshFriendGroupNow()">Оновити групу</button>
                 </div>
             </div>
 
@@ -204,9 +205,8 @@
 
             <div class="card">
                 <h2>🏆 Челенджі дня</h2>
-                <p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Фото, сторі, домашка або будь-яке завдання</p>
                 <div style="display:flex; gap:8px; margin-top:10px;">
-                    <input type="text" id="chalInput" placeholder="Напр. Зробити 3 фото або вивчити домашку...">
+                    <input type="text" id="chalInput" placeholder="Свій челендж на сьогодні...">
                     <button type="button" class="btn" onclick="addDailyChallenge()">+</button>
                 </div>
                 <div id="dailyChallengesBox"></div>
@@ -220,7 +220,7 @@
             </div>
 
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
-                <input type="text" id="newTopicInput" placeholder="Новий розділ/тема (напр. Психологія)" style="max-width:220px;">
+                <input type="text" id="newTopicInput" placeholder="Нова тема..." style="max-width:220px;">
                 <button type="button" class="btn btn-ghost" onclick="addBookTopic()">+ Тема</button>
                 <select id="topicFilterSelect" onchange="renderThemedBooks()" style="max-width:200px;"></select>
             </div>
@@ -236,14 +236,14 @@
         </div>
 
         <div class="grid-modules">
-            <a href="schedule.html" class="module-link"><div class="card"><h3>🕒 Розклад дня</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окрема сторінка по годинах</p></div></a>
-            <a href="year-colors.html" class="module-link"><div class="card"><h3>🌈 Рік в кольорах</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окрема сторінка оцінки року</p></div></a>
-            <a href="study.html" class="module-link"><div class="card"><h3>📚 Навчання</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
-            <a href="steps.html" class="module-link"><div class="card"><h3>👣 Кроки</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
-            <a href="water.html" class="module-link"><div class="card"><h3>💧 Вода</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Окремий календар</p></div></a>
-            <a href="books.html" class="module-link"><div class="card"><h3>📖 Книги</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Картки та вікно</p></div></a>
-            <a href="workout.html" class="module-link"><div class="card"><h3>🏋️ Вправи</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Набори для кожного</p></div></a>
-            <a href="settings.html" class="module-link"><div class="card"><h3>🎨 Налаштування</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Теми, обої і палітра</p></div></a>
+            <a href="schedule.html" class="module-link"><div class="card"><h3>🕒 Розклад дня</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">По днях тижня</p></div></a>
+            <a href="year-colors.html" class="module-link"><div class="card"><h3>🌈 Рік в кольорах</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Календар та палітра</p></div></a>
+            <a href="study.html" class="module-link"><div class="card"><h3>📚 Навчання</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Години і хвилини</p></div></a>
+            <a href="steps.html" class="module-link"><div class="card"><h3>👣 Кроки</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Щоденний трекер</p></div></a>
+            <a href="water.html" class="module-link"><div class="card"><h3>💧 Вода</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Щоденний трекер</p></div></a>
+            <a href="books.html" class="module-link"><div class="card"><h3>📖 Книги</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Бібліотека та цілі</p></div></a>
+            <a href="workout.html" class="module-link"><div class="card"><h3>🏋️ Вправи</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Набори вправ</p></div></a>
+            <a href="settings.html" class="module-link"><div class="card"><h3>🎨 Налаштування</h3><p style="color:var(--muted); font-size:0.82rem; margin-top:4px;">Цілі, кольори, обої</p></div></a>
         </div>
     </main>
 
