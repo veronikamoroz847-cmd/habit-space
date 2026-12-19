@@ -336,21 +336,6 @@ async function saveGroupToCloud(groupId, groupObj) {
     } catch (_) {}
 }
 
-async function pushProgressToCloudGroup(groupId, memberKey, payload) {
-    if (!hasFirebaseConfigured() || !groupId || !memberKey) return;
-    try {
-        const client = await initFirebaseClient();
-        await client.db.collection('groups').doc(groupId).set({
-            updates: {
-                [memberKey]: {
-                    ...payload,
-                    updatedAt: new Date().toISOString()
-                }
-            }
-        }, { merge: true });
-    } catch (_) {}
-}
-
 async function fetchCloudGroup(groupId) {
     if (!hasFirebaseConfigured() || !groupId) return null;
     try {
