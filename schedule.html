@@ -18,29 +18,89 @@
             <a href="water.html">Вода</a>
             <a href="books.html">Книги</a>
             <a href="workout.html">Вправи</a>
-            <a href="penalties.html">Штрафи x2</a>
-            <a href="stickers.html">Стікери</a>
             <a href="settings.html">Налаштування</a>
         </nav>
-        <button type="button" class="btn btn-ghost" style="padding:6px 12px; font-size:0.8rem;" onclick="quickToggleLightDark()">◐ Тема</button>
     </header>
 
     <main class="wrap">
         <div class="card">
-            <h2>🕒 Розклад дня по годинах</h2>
-            <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">Плануй, що і в які години ти робитимеш протягом дня.</p>
-
+            <h2>🕒 Розклад по днях тижня</h2>
+            <div id="weekdayTabs" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
             <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
-                <input type="time" id="schedTime" value="10:00" style="max-width:140px;">
-                <input type="text" id="schedTitle" placeholder="Що будеш робити (напр. Конспект з історії)..." style="flex:1; min-width:220px;">
-                <button type="button" class="btn" onclick="addScheduleSlot()">+ Додати в розклад</button>
+                <input type="time" id="schTime" style="max-width:130px;">
+                <input type="text" id="schTitle" placeholder="Справа або подія...">
+                <button type="button" class="btn" onclick="addScheduleItem()">+ Додати</button>
             </div>
-
-            <div id="scheduleRows" style="margin-top:14px;"></div>
+            <div id="scheduleList" style="margin-top:14px;"></div>
         </div>
     </main>
 
     <script src="js/core.js"></script>
-    <script src="js/schedule.js"></script>
+    <script>
+        function selectScheduleDay(key) {
+            const state = loadState();
+            state.activeScheduleDay = key;
+            saveState(state);
+            renderSchedule();
+        }
+
+        function addScheduleItem() {
+            const time = document.getElementById('schTime').value || '09:00';
+            const titleInput = document.getElementById('schTitle');
+            const title = (titleInput.value || '').trim();
+            if (!title) return;
+            const state = loadState();
+            const day = state.activeScheduleDay || 'mon';
+            state.scheduleByDay[day].push({ id: Date.now(), time, title, done: false });
+            state.scheduleByDay[day].sort((a, b) => a.time.localeCompare(b.time));
+            saveState(state);
+            titleInput.value = '';
+            renderSchedule();
+        }
+
+        function toggleScheduleItem(id) {
+            const state = loadState();
+            const day = state.activeScheduleDay || 'mon';
+            const item = state.scheduleByDay[day].find(x => x.id === id);
+            if (item) item.done = !item.done;
+            saveState(state);
+            renderSchedule();
+        }
+
+        function deleteScheduleItem(id) {
+            const state = loadState();
+            const day = state.activeScheduleDay || 'mon';
+            state.scheduleByDay[day] = state.scheduleByDay[day].filter(x => x.id !== id);
+            saveState(state);
+            renderSchedule();
+        }
+
+        function renderSchedule() {
+            const state = loadState();
+            const activeDay = state.activeScheduleDay || 'mon';
+            const tabs = document.getElementById('weekdayTabs');
+            tabs.innerHTML = WEEKDAYS_UA.map(d => `
+                <button type="button" class="btn ${d.key === activeDay ? '' : 'btn-ghost'}" onclick="selectScheduleDay('${d.key}')">${d.full}</button>
+            `).join('');
+
+            const list = document.getElementById('scheduleList');
+            const items = state.scheduleByDay[activeDay] || [];
+            list.innerHTML = items.map(item => `
+                <div class="list-row">
+                    <div>
+                        <b>${item.time}</b>
+                        <span style="margin-left:10px; ${item.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${item.title}</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleScheduleItem(${item.id})" style="width:18px; height:18px;">
+                        <button type="button" class="btn btn-ghost" style="padding:4px 8px;" onclick="deleteScheduleItem(${item.id})">×</button>
+                    </div>
+                </div>
+            `).join('') || '<p style="color:var(--muted);">На цей день поки порожньо.</p>';
+            applyGlobalStyles();
+        }
+
+        document.addEventListener('DOMContentLoaded', renderSchedule);
+    </script>
 </body>
 </html>
